@@ -1,9 +1,31 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """VLM-based object detection CLI tool.
 
 Encodes images as base64, sends them to a vision-language model (via an
 OpenAI-compatible endpoint), parses the structured bounding-box response,
 and optionally draws the boxes on the image.
+
+Dependencies:
+    - openai >= 1.0       # OpenAI-compatible client + structured outputs
+    - pydantic >= 2.0     # response schema / validation
+    - opencv-python       # image I/O and drawing (cv2)
+    - numpy               # transitive cv2 dependency
+
+Usage:
+    python object-detection.py -i image.jpg -v --annotate
+    OPENAI_API_KEY=sk-... python object-detection.py -i img.png
+
+Notes:
+    - Default endpoint is OpenRouter; set --base-url to point elsewhere.
+    - Qwen series model uses a 0-1000 normalized coordinate space; adjust X_Y_RANGE
+      if switching to a model with a different range (e.g. 0-1).
+    - Requires OPENAI_API_KEY in the environment when --api-key is omitted.
 """
+from __future__ import annotations
+
+__version__ = "0.1.0"
+
 import base64
 import os
 from pathlib import Path
